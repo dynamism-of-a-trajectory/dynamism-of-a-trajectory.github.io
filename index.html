@@ -6,12 +6,12 @@
   <title>Dynamism of a Trajectory</title>
   <meta name="description" content="Encoding coarse intent into the source of flow-matching policies.">
   <meta property="og:title" content="Dynamism of a Trajectory: Encoding Coarse Intent into the Source of Flow-Matching Policies">
-  <meta property="og:description" content="We write a coarse motion command into the source noise of a flow-matching VLA, so the flow learns only the fine motion and can be steered along new routes.">
+  <meta property="og:description" content="We write the coarse part of an action chunk into the source noise of a flow-matching policy, so that the flow learns only the fine motion and can be steered along routes it was never shown.">
   <meta property="og:image" content="static/images/teaser.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
@@ -21,183 +21,297 @@
 <body>
 
 <header class="hero">
-  <div class="container">
-    <h1 class="title">Dynamism of a Trajectory</h1>
-    <p class="subtitle">Encoding Coarse Intent into the Source of Flow-Matching Policies</p>
+  <video src="static/videos/real_ours_left.mp4" poster="static/videos/real_ours_left.jpg" autoplay muted loop playsinline></video>
+  <div class="shade"></div>
+  <div class="content wrap">
+    <h1>Dynamism of a Trajectory</h1>
+    <p class="sub">Encoding Coarse Intent into the Source of Flow-Matching Policies</p>
     <p class="authors">Anonymous Authors</p>
-    <p class="venue">Under review</p>
     <div class="links">
-      <!-- TODO: replace with the arXiv link once it is live -->
-      <a class="button" href="#" aria-disabled="true">Paper (arXiv, coming soon)</a>
-      <a class="button" href="#" aria-disabled="true">Code (coming soon)</a>
+      <!-- TODO: replace with the arXiv and code links -->
+      <a href="#" aria-disabled="true">Paper (coming soon)</a>
+      <a href="#" aria-disabled="true">Code (coming soon)</a>
+      <a href="#intuition">Interactive demo</a>
     </div>
+    <p class="note">Background: our policy flying through the left gate on hardware, at 2× speed.</p>
   </div>
 </header>
 
-<main class="container">
+<main>
 
-  <figure class="wide">
-    <img src="static/images/teaser.png" alt="Overview: a standard flow-matching VLA samples Gaussian noise for its action expert; our method swaps the coarse component of that noise with a command proposed by a learned head, a person, or an agent.">
-    <figcaption>
-      <b>Overview.</b> We modify a pretrained flow-matching VLA through a coarse-to-fine manipulation of the Gaussian noise \(\epsilon\) used by its action expert.
-      We first predict coordinates in a coarse motion space that represents net motion over time, then replace the coarse component of \(\epsilon\) with them, leaving the action expert to denoise the residual, fine-grained motion.
-      Because the coarse space is physically meaningful, a learned head, a person, or an agent can propose the coarse action.
-    </figcaption>
-  </figure>
+<section>
+  <div class="wrap">
+    <div class="prose">
+      <div class="label">Abstract</div>
+      <p>
+        Robot policies are often trained on a relatively small corpus of demonstrations of a few tasks.
+        In such low-data regimes, generative policies do not need to learn how their embodiments move because reproducing demonstrated trajectories is enough to fit the data.
+        As a result, such policies tend to be competent only along those routes.
+        Therefore, to make best use of limited demonstrations, we separate coarse and fine motion by first fixing an orthonormal basis for the coarse part of an action chunk where the coordinates of the basis represent displacement over time, which we call the <i>command</i>.
+        Then, we modify the initially drawn Gaussian noise by replacing its component along the coarse motion basis with the command.
+        The command is constructed to be unchanged along the training path and absent from the regression target, leaving the flow to learn the residual, fine motion.
+        While a learned head predicts the command by default, an external planner or human operator can override it, and a scalar input allows inference-time modulation of command adherence.
+        We evaluate our method on a quadrotor platform on gate navigation and out-of-distribution maneuvers.
+        On the demonstrated tasks, our policy improves success in simulation from 45% to 73%, where the images differ from those seen in training.
+        Our method also enables flexible out-of-distribution command steering for drone maneuvers through and around gates, such as orbits and figure-eights, in simulation and on hardware.
+        Finally, we show a preliminary demonstration in which an agent pilots the policy by approving or overriding its proposed commands.
+      </p>
+    </div>
+  </div>
+</section>
 
-  <section>
-    <h2>Abstract</h2>
-    <p>
-      Robot policies are often trained on a relatively small corpus of demonstrations of a few tasks.
-      In such low-data regimes, generative policies do not need to learn how their embodiments move because reproducing demonstrated trajectories is enough to fit the data.
-      As a result, such policies tend to be competent only along those routes.
-      Therefore, to make best use of limited demonstrations, we separate coarse and fine motion by first fixing an orthonormal basis for the coarse part of an action chunk where the coordinates of the basis represent displacement over time, which we call the <i>command</i>.
-      Then, we modify the initially drawn Gaussian noise by replacing its component along the coarse motion basis with the command.
-      The command is constructed to be unchanged along the training path and absent from the regression target, leaving the flow to learn the residual, fine motion.
-      While a learned head predicts the command by default, an external planner or human operator can override it, and a scalar input allows inference-time modulation of command adherence.
-      We evaluate our method on a quadrotor platform on gate navigation and out-of-distribution maneuvers.
-      On the demonstrated tasks, our policy improves success in simulation from 45% to 73%, where the images differ from those seen in training.
-      Our method also enables flexible out-of-distribution command steering for drone maneuvers through and around gates, such as orbits and figure-eights, in simulation and on hardware.
-      Finally, we show a preliminary demonstration in which an agent pilots the policy by approving or overriding its proposed commands.
-    </p>
-  </section>
+<section id="intuition">
+  <div class="wrap">
+    <div class="label">Intuition</div>
+    <h2>A dog on a leash</h2>
+    <div class="intuition">
+      <figure>
+        <img src="static/images/art/balla_dog_leash.jpg" alt="Giacomo Balla, Dynamism of a Dog on a Leash, 1912: a dachshund and the skirt and feet of its walker, painted as many overlapping positions, with the leash as several swinging arcs.">
+        <figcaption>Giacomo Balla, <i>Dynamism of a Dog on a Leash</i>, 1912. Buffalo AKG Art Museum.</figcaption>
+      </figure>
+      <div>
+        <p>
+          The title of the paper comes from this painting by the Italian Futurist Giacomo Balla, which shows a dachshund being walked by a person whose head is out of frame.
+          It also happens to be a good picture of what our method does, because the motion in it is split in the same way we split a robot's actions.
+        </p>
+        <p>
+          The walker decides where the two of them are going, and the leash carries that decision to the dog.
+          In our policy, the leash is the <b>coarse command</b>, a low-dimensional summary of how far the robot should move along each axis over the next few seconds, and the walker is whoever writes it: by default a small learned head on the policy, but just as easily a person sketching a route or a language-model agent.
+        </p>
+        <p>
+          The leash does not say how the dog should move its legs, and in the painting those legs, the tail and the ears are a blur of overlapping positions.
+          That is the <b>fine motion</b>, and it is the only part our flow-matching model learns to generate, which is why it can carry the same gait onto a route it has never walked before.
+          Balla even paints the leash as several arcs rather than a single line, and our policy has a matching input, \(\sigma\), that says how much the command should be trusted.
+        </p>
+      </div>
+    </div>
 
-  <section>
-    <h2>Where to fly vs. how to fly</h2>
-    <figure class="wide">
-      <img src="static/images/factorization_visualization.png" alt="(a) A joint denoiser generates route and flight motion together and degrades on new goals. (b) A coarse stage picks a sparse route; a fine stage generates dense flight motion conditioned on it.">
+    <div class="play">
+      <canvas id="leash-canvas" aria-label="Interactive demo: move the cursor to walk a dog on a leash."></canvas>
+      <div class="controls">
+        <div class="key"><span class="sw" style="background: #2b2b2b; outline: 1px solid #777;"></span> walker, who writes the command</div>
+        <div class="key"><span class="sw" style="background: #b8321e;"></span> leash, the coarse command</div>
+        <div class="key"><span class="sw" style="background: #6b5a3e;"></span> dog, the fine motion</div>
+        <div class="key"><span class="sw" style="background: transparent; border: 1px dashed #9a9790;"></span> demonstrated route</div>
+        <div class="seg" id="mode">
+          <button class="on" data-mode="ours">With command</button>
+          <button data-mode="base">Without command</button>
+        </div>
+        <label for="sigma">Trust input \(\sigma\): <span id="sigma-val">0.30</span></label>
+        <input id="sigma" type="range" min="0" max="1.5" step="0.05" value="0.3">
+      </div>
+    </div>
+    <div class="prose" style="margin-top: 20px;">
+      <p class="muted">
+        Move the cursor over the canvas to walk the dog; if you leave it still, the walker traces a figure-eight on its own.
+        With the command, the dog goes wherever you lead it while keeping its own gait.
+        Without the command, which is roughly what a policy fit to a few demonstrations learns, the dog keeps walking the loop it was shown during training no matter where you go.
+        Raising \(\sigma\) loosens the leash, so the dog follows your path less closely.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="label">Method</div>
+    <h2>Writing the command into the source noise</h2>
+    <figure class="panel">
+      <img src="static/images/teaser.png" alt="Method overview: a standard flow-matching VLA samples Gaussian noise for its action expert; our method replaces the coarse component of that noise with a command proposed by a learned head, a person, or an agent.">
       <figcaption>
-        <b>(a)</b> A typical denoiser generates the route and the flight motion together; given a goal outside the demonstrated routes, both degrade.
-        <b>(b)</b> We factorize generation: the <i>coarse</i> stage decides where to fly, and the <i>fine</i> stage, a denoiser conditioned on that route, decides how to fly.
-        Familiar flight motion can then be reused along new routes.
+        A standard flow-matching VLA (top) starts its action expert from Gaussian noise \(\epsilon\).
+        We replace the coarse component of \(\epsilon\) with a command (bottom), which can come from a learned head, a person, or an agent, and the action expert denoises the remaining fine-grained motion.
       </figcaption>
     </figure>
-  </section>
 
-  <section>
-    <h2>Method</h2>
-    <h3>Commands in the source distribution</h3>
-    <p>
-      Let \(U \in \mathbb{R}^{Hd \times K}\) have orthonormal columns spanning a small subspace of action-chunk space.
-      The <i>command</i> of an action chunk \(a\) is its coordinates in that subspace, \(c = U^\top a\).
-      During training, we draw \(\epsilon \sim \mathcal{N}(0, I)\) and overwrite its component in the command subspace with the command of the target chunk:
-    </p>
-    $$ z = (I - UU^\top)\,\epsilon + U c. $$
-    <p>
-      Along the linear interpolant \(x_t = t z + (1-t) a\), the command is then invariant, \(U^\top x_t = c\) for all \(t\), and the regression target has no component in the command subspace:
-    </p>
-    $$ U^\top (z - a) = c - c = 0. $$
-    <p>
-      Carrying the command is therefore a property of the training objective itself, not an auxiliary loss or a guidance heuristic.
-      At inference, we substitute <i>any</i> desired command into the source sample and integrate the flow as usual.
-    </p>
+    <div class="prose">
+      <p>
+        A flow-matching policy produces an action chunk \(a\) by starting from a noise sample \(z\) and integrating a learned velocity field toward the data.
+        We choose a matrix \(U\) with orthonormal columns that spans a small subspace of action-chunk space, and define the command of a chunk as its coordinates in that subspace, \(c = U^\top a\).
+        During training, we draw \(\epsilon \sim \mathcal{N}(0, I)\) as usual but overwrite its component in the command subspace with the command of the target chunk:
+      </p>
+      $$ z = (I - UU^\top)\,\epsilon + U c. $$
+      <p>
+        Because the training path is the straight line \(x_t = t z + (1-t) a\) and both endpoints have the same projection \(c\), the command stays fixed along the whole path, and the regression target has no component in the command subspace at all:
+      </p>
+      $$ U^\top x_t = c \quad \text{for all } t, \qquad U^\top (z - a) = c - c = 0. $$
+      <p>
+        The velocity field is therefore trained to leave the command untouched and to spend all of its capacity on the remaining, fine part of the motion.
+        Keeping the command is a property of the training objective itself rather than something encouraged by an auxiliary loss or by guidance at inference time.
+        At test time we place whatever command we want into the source sample and integrate the flow exactly as before.
+      </p>
 
-    <h3>A physically meaningful command space</h3>
-    <p>
-      We build \(U\) from prefix-sum displacement functionals over four control channels (forward, lateral, vertical, yaw rate) at four horizons, orthonormalized to \(K = 16\) directions.
-      Each coordinate is the net motion along one axis over one time window.
-      Curvature, velocity profile and local obstacle avoidance live in the orthogonal complement and are inferred by the flow from the image.
-    </p>
+      <h3>Choosing the command space</h3>
+      <p>
+        For the quadrotor, we build \(U\) from prefix sums of the actions in four control channels (forward, lateral and vertical translation, and yaw rate) over four horizons within the 50-step chunk, and orthonormalize the resulting 16 directions.
+        Each coordinate of the command is then the net motion along one axis over one time window, which is something a person or a planner can write down directly.
+        Details such as the curvature of the path, the velocity profile and small corrections around obstacles live in the orthogonal complement, and the flow infers them from the camera images.
+      </p>
 
-    <h3>Trust input \(\sigma\)</h3>
-    <p>
-      During training, the command written into the source is corrupted with noise of scale \(\sigma\), which is also given to the policy, while the regression target stays clean.
-      At test time, \(\sigma = 0\) makes the policy track the command closely, while larger \(\sigma\) lets the image override a command that contradicts it.
-      When the learned head proposes the command, \(\sigma\) is set from the head's predictive uncertainty.
-    </p>
+      <h3>How much to trust the command</h3>
+      <p>
+        Commands can be wrong, for instance when the learned head is uncertain under a visual shift.
+        During training we therefore corrupt the command written into the source with noise of a random scale \(\sigma\), give \(\sigma\) to the policy as an input, and keep the regression target clean.
+        At test time, \(\sigma = 0\) makes the policy follow the command as closely as it can, larger values let the camera images override a command that disagrees with them, and when the learned head writes the command we set \(\sigma\) from the head's own predictive uncertainty.
+      </p>
 
-    <h3>Who writes the command?</h3>
-    <ul>
-      <li><b>A learned head</b> on the VLM backbone (a mixture density network) proposes commands by default.</li>
-      <li><b>A person</b> can sketch a route on the camera view; the sketch is projected into command space.</li>
-      <li><b>An agent</b> sees the camera images and the head's proposed command at each replan, and approves it or replaces it.</li>
-    </ul>
-  </section>
+      <h3>Who writes the command</h3>
+      <p>
+        Because the command is a handful of physically meaningful numbers, it can come from several places.
+        By default, a mixture density head on the vision-language backbone predicts it.
+        A person can instead sketch a route on the camera view, which we resample at the robot's nominal speed and project into command space.
+        Finally, an agent can look at the camera images and the head's proposed command at each replan, and either approve that command or replace it with its own displacement.
+      </p>
+    </div>
+  </div>
+</section>
 
-  <section>
-    <h2>Results</h2>
+<section>
+  <div class="wrap">
+    <div class="label">Results</div>
+    <h2>Flying the demonstrated gates</h2>
+    <div class="prose">
+      <p>
+        We fine-tune \(\pi_0\) and our policy on the same 100 real demonstrations of flying through a left gate and a right gate.
+        The videos below show one flight of each policy through the left gate on hardware, at 2× speed, and the controls play and scrub both videos together so that the two flights can be compared at the same moment.
+      </p>
+    </div>
+    <div class="compare">
+      <div class="cam"><video id="cmp-a" src="static/videos/real_pi0_left.mp4" poster="static/videos/real_pi0_left.jpg" muted playsinline></video><span class="tag base">π₀ fine-tune</span></div>
+      <div class="cam"><video id="cmp-b" src="static/videos/real_ours_left.mp4" poster="static/videos/real_ours_left.jpg" muted playsinline></video><span class="tag ours">Ours</span></div>
+    </div>
+    <div class="transport">
+      <button id="cmp-play">Play both</button>
+      <input id="cmp-scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub both videos">
+      <span class="t" id="cmp-time">0.0s</span>
+    </div>
 
-    <h3>Demonstrated tasks</h3>
-    <figure class="wide">
+    <figure class="panel">
       <img src="static/images/demonstrated_results.png" alt="Bar chart: in simulation, pi-zero 44/100 and 45/100 vs. ours 66/100 and 80/100 on the left and right gates; on hardware, pi-zero 9/10 and 9/10 vs. ours 10/10 and 7/10.">
       <figcaption>
-        Success of \(\pi_0\) and ours, both fine-tuned on the same 100 real demonstrations.
-        In simulation, where rendered images differ from the real training images, success rises from 89/200 to 146/200.
+        Success on the two demonstrated tasks.
+        On hardware the two policies perform similarly, while in simulation, where the rendered images differ from the real images seen in training, our policy succeeds in 146 of 200 flights compared with 89 for \(\pi_0\).
       </figcaption>
     </figure>
 
-    <h3>Out-of-distribution routes</h3>
-    <figure class="wide">
+    <h3>Following routes that were never demonstrated</h3>
+    <div class="prose">
+      <p>
+        We then give both policies sketched routes that no demonstration covers: flying through gates placed at 13 arbitrary poses, orbiting a gate, and flying a figure-eight around two gates.
+        For \(\pi_0\), we write the same sketched command into its source noise, so the comparison isolates the effect of training the flow with the command in place.
+      </p>
+    </div>
+    <figure class="panel">
       <img src="static/images/ood_results.png" alt="Bar chart of OOD routes: Arbitrary Gates 24/65 vs. 60/65, Orbit Gate 2/10 vs. 10/10, Figure-Eight 1/10 vs. 10/10 in simulation; on hardware ours completes Orbit Gate 5/5 and Figure-Eight 5/5.">
-      <figcaption>
-        Success on sketched routes that no demonstration covers: gates at 13 arbitrary poses, orbits around a gate, and figure-eights.
-        For \(\pi_0\), the sketched command is written into its source noise in the same way.
-        Hardware flights were run for ours only.
-      </figcaption>
+      <figcaption>Success on sketched routes outside the demonstrations. Hardware flights were run for our policy only.</figcaption>
     </figure>
+    <!-- TODO: add hardware orbit and figure-eight videos here -->
 
     <div class="split">
-      <figure>
+      <figure class="panel">
         <img src="static/images/ood_bev.png" alt="Top-down flown paths for pi-zero with injected sketch, SDEdit, velocity projection, and ours on Orbit Gate, Figure-Eight and Arbitrary Gate routes.">
       </figure>
       <div>
-        <p class="table-title"><b>Ways of imposing a sketched command</b> (simulation). All baselines impose the command on the \(\pi_0\) fine-tune.</p>
-        <table>
-          <thead>
-            <tr><th></th><th>Arbitrary Gates</th><th>Orbit Gate</th><th>Figure-Eight</th></tr>
-          </thead>
-          <tbody>
-            <tr class="group"><td colspan="4">Completed</td></tr>
-            <tr><td>\(\pi_0\) + sketch</td><td>24/65</td><td>2/10</td><td>1/10</td></tr>
-            <tr><td>SDEdit</td><td>58/65</td><td>7/10</td><td>9/10</td></tr>
-            <tr><td>Velocity projection</td><td><b>65/65</b></td><td><b>10/10</b></td><td><b>10/10</b></td></tr>
-            <tr class="ours"><td>Ours</td><td>60/65</td><td><b>10/10</b></td><td><b>10/10</b></td></tr>
-            <tr class="group"><td colspan="4">Tracking error (cm, median)</td></tr>
-            <tr><td>\(\pi_0\) + sketch</td><td>26.8</td><td>76.2</td><td>43.7</td></tr>
-            <tr><td>SDEdit</td><td>5.4</td><td>4.9</td><td>6.1</td></tr>
-            <tr><td>Velocity projection</td><td><b>0.9</b></td><td><b>0.9</b></td><td><b>1.3</b></td></tr>
-            <tr class="ours"><td>Ours</td><td>4.9</td><td>4.4</td><td>6.1</td></tr>
-          </tbody>
-        </table>
-        <p class="note">Left: flown paths per method. Red flights did not complete the route, dots mark gate contact, and crosses mark flights that ran out of time.</p>
+        <p>
+          We also compare against other ways of imposing a sketched command on the \(\pi_0\) fine-tune, in simulation.
+          Projecting the velocity onto the command at every integration step tracks the sketch most closely, since it enforces the command at inference time, while our policy reaches similar completion rates with the command built into training.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th>Arbitrary Gates</th><th>Orbit</th><th>Figure-Eight</th></tr></thead>
+            <tbody>
+              <tr class="group"><td colspan="4">Completed routes</td></tr>
+              <tr><td>\(\pi_0\) + sketch</td><td>24/65</td><td>2/10</td><td>1/10</td></tr>
+              <tr><td>SDEdit</td><td>58/65</td><td>7/10</td><td>9/10</td></tr>
+              <tr><td>Velocity projection</td><td><b>65/65</b></td><td><b>10/10</b></td><td><b>10/10</b></td></tr>
+              <tr class="ours"><td>Ours</td><td>60/65</td><td><b>10/10</b></td><td><b>10/10</b></td></tr>
+              <tr class="group"><td colspan="4">Median tracking error (cm)</td></tr>
+              <tr><td>\(\pi_0\) + sketch</td><td>26.8</td><td>76.2</td><td>43.7</td></tr>
+              <tr><td>SDEdit</td><td>5.4</td><td>4.9</td><td>6.1</td></tr>
+              <tr><td>Velocity projection</td><td><b>0.9</b></td><td><b>0.9</b></td><td><b>1.3</b></td></tr>
+              <tr class="ours"><td>Ours</td><td>4.9</td><td>4.4</td><td>6.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size: 0.88rem;">Left: flown paths per method. Red flights did not complete the route, dots mark gate contact, and crosses mark flights that ran out of time.</p>
       </div>
     </div>
 
     <h3>An agent as the command author</h3>
-    <figure class="wide">
-      <img src="static/images/agent_qual.png" alt="Top-down path of a simulated flight in which the agent approves or overrides commands, flies through the left gate and finds a mannequin, with forward-camera insets at key decisions.">
-      <figcaption>
-        A simulated flight in which Claude Sonnet 5 flies through the left gate and finds the mannequin.
-        Markers show each decision (approve or override); insets show the forward view at key decisions.
-      </figcaption>
-    </figure>
-    <p class="table-title"><b>Agent as command author</b> (simulation, 5 trials per task). The agent either pilots through our command channel, approving or overriding the policy's proposed command, or issues waypoints directly to the controller.</p>
-    <table class="narrow">
-      <thead>
-        <tr><th rowspan="2">Task</th><th colspan="2">Claude Sonnet 5</th><th>Claude Opus 5</th></tr>
-        <tr><th>Waypoints</th><th>Ours</th><th>Ours</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Find the mannequin (start facing away)</td><td>0/5</td><td>3/5</td><td><b>4/5</b></td></tr>
-        <tr><td>One circle around the center gate</td><td><b>4/5</b></td><td>2/5</td><td>3/5</td></tr>
-        <tr><td>Left gate, then find the mannequin</td><td>1/5</td><td>2/5</td><td><b>4/5</b></td></tr>
-        <tr class="ours"><td>Total</td><td>5/15</td><td>7/15</td><td><b>11/15</b></td></tr>
-      </tbody>
-    </table>
-  </section>
+    <div class="prose">
+      <p>
+        In a preliminary experiment, we let Claude pilot the policy.
+        At every replan the agent sees the camera images together with the command proposed by the learned head, drawn as a coarse trajectory, and it either approves that command or overrides it with a displacement of its own, while the policy takes care of the actual flying.
+        The clips below are from simulation, and the tabs switch between Claude Opus 5 and Claude Sonnet 5 on the same three tasks.
+      </p>
+    </div>
+    <div class="tabs" id="agent-tabs">
+      <button class="on" data-model="opus">Claude Opus 5</button>
+      <button data-model="sonnet">Claude Sonnet 5</button>
+    </div>
+    <div class="gallery">
+      <div class="tile"><video data-opus="static/videos/sim_agent_left_mannequin_ours_opus_t22.mp4" data-sonnet="static/videos/sim_agent_left_mannequin_ours_t12.mp4" src="static/videos/sim_agent_left_mannequin_ours_opus_t22.mp4" autoplay muted loop playsinline></video><p><i>Go through the left gate, then find the mannequin.</i></p></div>
+      <div class="tile"><video data-opus="static/videos/sim_agent_mannequin_ours_opus_t23.mp4" data-sonnet="static/videos/sim_agent_mannequin_ours_t15.mp4" src="static/videos/sim_agent_mannequin_ours_opus_t23.mp4" autoplay muted loop playsinline></video><p><i>Find the mannequin</i>, starting while facing away from it.</p></div>
+      <div class="tile"><video data-opus="static/videos/sim_agent_orbit_ours_opus_t24.mp4" data-sonnet="static/videos/sim_agent_orbit_ours_t15.mp4" src="static/videos/sim_agent_orbit_ours_opus_t24.mp4" autoplay muted loop playsinline></video><p><i>Fly one circle around the center gate.</i></p></div>
+    </div>
 
-  <section>
-    <h2>Real and simulated observations</h2>
-    <figure class="wide">
-      <img src="static/images/gsplat_vs_real.jpg" alt="Forward and downward camera images from real demonstrations next to Gaussian splat renders from the same poses.">
-      <figcaption>
-        Forward and downward camera images from real demonstrations of the left gate (first three columns) and right gate (last three columns), next to Gaussian splat renders from the same pose.
-      </figcaption>
-    </figure>
-  </section>
+    <div class="split" style="margin-top: 28px;">
+      <div class="cam"><video src="static/videos/real_agent_trial1.mp4" autoplay muted loop playsinline></video><span class="tag ours">Hardware · 6×</span></div>
+      <div>
+        <p>
+          On hardware, Claude Sonnet 5 completed <i>go through the left gate, then find the mannequin</i> in both of two trials; one of them is shown here at 6× speed.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th rowspan="2">Task (simulation, 5 trials)</th><th colspan="2">Sonnet 5</th><th>Opus 5</th></tr>
+              <tr><th>Waypoints</th><th>Ours</th><th>Ours</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Find the mannequin</td><td>0/5</td><td>3/5</td><td><b>4/5</b></td></tr>
+              <tr><td>Circle the center gate</td><td><b>4/5</b></td><td>2/5</td><td>3/5</td></tr>
+              <tr><td>Left gate, then mannequin</td><td>1/5</td><td>2/5</td><td><b>4/5</b></td></tr>
+              <tr class="ours"><td>Total</td><td>5/15</td><td>7/15</td><td><b>11/15</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="font-size: 0.88rem;">"Waypoints" means the agent sends waypoints directly to the controller instead of going through our command channel. Most failures come from the agent's own judgments, such as misreading where the mannequin is, and success rises with the more capable model.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <section>
-    <h2>BibTeX</h2>
+<section>
+  <div class="wrap">
+    <div class="label">Background</div>
+    <h2>Chronophotography and the Futurists</h2>
+    <div class="prose">
+      <p>
+        Balla's painting belongs to a short period in which artists and scientists were both trying to show how bodies move through time.
+        In 1878 Eadweard Muybridge photographed a galloping horse with a row of cameras triggered one after another, which settled the question of whether all four hooves ever leave the ground at once and broke the gallop into a sequence of separate frames.
+        A few years later the French physiologist Étienne-Jules Marey took the opposite approach and exposed many moments onto a single photographic plate, so that an entire movement appeared as one image of its trajectory.
+        He sometimes dressed his subjects in black suits with white stripes along the limbs, which left only the geometry of the motion visible.
+      </p>
+      <p>
+        The Italian Futurists took these images as a starting point for painting.
+        Their 1910 <i>Technical Manifesto of Futurist Painting</i> argued that, because images persist on the retina, a moving object is seen as many overlapping forms at once, and the photographer Anton Giulio Bragaglia, who was close to Balla, developed a "photodynamism" that recorded gestures as continuous blurs rather than as discrete exposures.
+        In 1912 Balla applied the same idea to an everyday scene, a dog being walked on a leash, and painted its legs, its tail and the swinging leash as many positions superimposed on one canvas.
+      </p>
+    </div>
+    <blockquote>"On account of the persistency of an image upon the retina, moving objects constantly multiply themselves … Thus a running horse has not four legs, but twenty, and their movements are triangular."<cite>Boccioni, Carrà, Russolo, Balla and Severini, <i>Technical Manifesto of Futurist Painting</i>, 1910</cite></blockquote>
+    <div class="strip">
+      <figure><img src="static/images/art/muybridge_horse.jpg" alt="Muybridge, The Horse in Motion, 1878: a grid of sequential frames of a galloping horse."><div class="yr">1878</div><figcaption>Eadweard Muybridge, <i>The Horse in Motion</i>.</figcaption></figure>
+      <figure><img src="static/images/art/marey_horse.jpg" alt="Marey, chronophotograph of a ridden white horse on a fixed plate, 1886."><div class="yr">1886</div><figcaption>Étienne-Jules Marey, a ridden horse on a fixed plate.</figcaption></figure>
+      <figure><img src="static/images/art/marey_polevault.jpg" alt="Marey, chronophotograph of a pole vaulter, about 1890."><div class="yr">c. 1890</div><figcaption>Étienne-Jules Marey, a pole vault.</figcaption></figure>
+      <figure><img src="static/images/art/balla_dog_leash.jpg" alt="Balla, Dynamism of a Dog on a Leash, 1912."><div class="yr">1912</div><figcaption>Giacomo Balla, <i>Dynamism of a Dog on a Leash</i>.</figcaption></figure>
+      <figure><img src="static/images/chrono/ours_left.jpg" alt="Our quadrotor's flight through the left gate, with frames taken every half second composited onto one image."><div class="yr">2026</div><figcaption>Our policy flying through the left gate, with frames from every half second combined in Marey's manner.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="label">Citation</div>
     <!-- TODO: replace with the arXiv entry -->
     <pre><code>@article{dynamism2026,
   title   = {Dynamism of a Trajectory: Encoding Coarse Intent into the Source of Flow-Matching Policies},
@@ -205,15 +319,17 @@
   journal = {arXiv preprint},
   year    = {2026}
 }</code></pre>
-  </section>
+  </div>
+</section>
 
 </main>
 
 <footer>
-  <div class="container">
-    <p>The title nods to Giacomo Balla's <i>Dynamism of a Dog on a Leash</i> (1912).</p>
+  <div class="wrap">
+    Works by Balla (1912), Muybridge (1878) and Marey (1886, c. 1890) are in the public domain in the United States.
   </div>
 </footer>
 
+<script src="static/js/main.js"></script>
 </body>
 </html>
