@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On Motion</title>
+  <meta name="description" content="Giacomo Balla, the Futurist study of movement, and why we divide a robot's motion between a coarse command and a learned fine motion.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '\\(', right: '\\)', display: false}]});"></script>
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body class="essay">
+
+<nav class="sitenav">
+  <div class="wrap">
+    <span class="sitename">Dynamism of a Trajectory</span>
+    <a href="index.html">Paper</a>
+    <a href="motion.html" aria-current="page">On Motion</a>
+  </div>
+</nav>
+
+<header class="essay-head wrap">
+  <div class="label">Companion essay</div>
+  <h1>On Motion</h1>
+  <p class="sub">Giacomo Balla, the Futurist study of movement, and why we divide a robot's motion the way we do</p>
+</header>
+
+<main class="wrap">
+  <article class="essay-body">
+
+    <p class="lede">
+      The project page for this paper uses Giacomo Balla's <i>Dynamism of a Dog on a Leash</i> as a shorthand for its central idea.
+      This essay takes the painting more seriously.
+      It looks at Balla and at the problem of motion as the Futurists understood it, follows that problem into the scientific study of how people and animals produce and perceive movement, and then explains why we think the same division, between a course that is set from above and a motion that is generated below, is a sensible one to build into a robot policy that learns from very few demonstrations.
+    </p>
+
+    <figure class="wide-fig">
+      <img src="static/images/art/balla_dog_leash.jpg" alt="Giacomo Balla, Dynamism of a Dog on a Leash, 1912, oil on canvas.">
+      <figcaption>Giacomo Balla, <i>Dynamism of a Dog on a Leash</i>, 1912. Oil on canvas. Buffalo AKG Art Museum.</figcaption>
+    </figure>
+
+    <h2>Giacomo Balla</h2>
+    <p>
+      Balla was born in Turin in 1871 and was largely self-taught, working early on as an illustrator and portrait painter before settling in Rome in 1895.
+      A stay in Paris in 1900 brought him into close contact with Divisionism, the practice of building colour and light out of separate touches of pigment, and the habit never left him.
+      The dotted leash and the dashed, flickering pavement of the 1912 painting are divisionist marks put to a new purpose, describing not the vibration of light but the passage of time.
+      By the time the poet Filippo Tommaso Marinetti published the founding manifesto of Futurism in 1909, Balla was nearly forty and an established teacher, and several of the younger painters who would form the core of the movement, Umberto Boccioni and Gino Severini among them, had studied with him in Rome in the early years of the century.
+    </p>
+    <p>
+      He was among the original signatories of the <i>Technical Manifesto of Futurist Painting</i> in April 1910, and his name replaced that of a departed member on later printings of the first painters' manifesto, but his own Futurist studies of movement were slow to arrive, and when they did, in 1912, they took the form of small and intensely observed pictures of ordinary motion.
+      Besides the dog there is <i>Girl Running on a Balcony</i>, in which a running figure dissolves into a mosaic of repeated strides, and <i>The Hand of the Violinist</i>, also known as <i>Rhythms of the Bow</i>, which shows a violinist's hand and bow as a sheaf of overlapping positions.
+      These are domestic subjects, a pet, a child and a musician, and they seem to have been chosen less for their modernity than because their motion is regular and repeated, which is to say the kind of motion that can be taken apart and studied.
+      In the following years Balla moved toward abstraction and painted the speed of automobiles as interlocking planes and curves, and in the 1930s he returned to figurative painting and distanced himself from the movement he had helped to shape.
+    </p>
+    <p>
+      <i>Dynamism of a Dog on a Leash</i> is the best known of the 1912 studies and in some ways the most literal, and it repays slow looking.
+      Balla does not treat every part of the scene alike.
+      The walker's feet are multiplied into a dark fringe, and the dog's legs are repeated so often that they lose their individual shape and merge into nearly circular, scalloped wheels.
+      The tail fans out into an arc and the ears swing, while the leash, which swings far more slowly than the legs it connects, is fixed at just four positions.
+      The picture is, in this sense, a small study in timescales.
+      It records, more carefully than it first appears, that the rapid, repetitive motion of feet and paws is coupled to the slower course of the walk only through the leash, and that the leash itself is never quite in one place.
+    </p>
+
+    <h2>The Futurist problem of motion</h2>
+    <p>
+      The 1910 <i>Technical Manifesto of Futurist Painting</i> begins from a claim about perception.
+      Because an image lingers briefly on the retina, its authors argued, a moving object is never seen in one position but as a succession of positions laid over one another, and a painting that shows a single frozen pose is therefore false to experience.
+    </p>
+    <blockquote>"The gesture which we would reproduce on canvas shall no longer be a fixed moment in universal dynamism. It shall simply be the dynamic sensation itself."<cite>Boccioni, Carrà, Russolo, Balla and Severini, <i>Technical Manifesto of Futurist Painting</i>, 1910</cite></blockquote>
+    <p>
+      The manifesto left open how such a sensation should be painted, and the painters answered in different ways.
+      One answer, which Balla's dog exemplifies, was analytic, showing a movement as a set of discrete states that the eye integrates.
+      Marcel Duchamp, who was not a Futurist, arrived at a similar solution in the same year with <i>Nude Descending a Staircase, No. 2</i>, whose figure is a cascade of overlapping planes.
+      The other answer, which Boccioni pursued with increasing conviction, was synthetic.
+      He wanted a single continuous form that would carry the whole of a movement within it, and his <i>Unique Forms of Continuity in Space</i> (1913), modelled in plaster and cast in bronze only after his death, shows a striding figure whose body seems to have been shaped by the air it passes through, with no repeated limbs at all.
+    </p>
+    <p>
+      The tension between these two positions was sharpened by photography.
+      The photographer Anton Giulio Bragaglia had been making long exposures of gestures, which he called photodynamism, in which a hand or a body leaves a continuous smear across the plate, and for a time he was close to the group.
+      In the autumn of 1913 the painters, Balla among them, published a short notice in the Florentine review <i>Lacerba</i> disowning his photodynamism, partly because they wished to keep painting distinct from mechanical recording and partly, it seems, because his pictures came uncomfortably close to their own.
+      Balla's dog, with its countable repetitions of legs and leash, sits nearer to the photographic side of this argument than Boccioni would have liked, and it is often compared with the chronophotographs of Marey.
+    </p>
+    <p>
+      It is tempting to read this argument as an early form of a choice that anyone who models motion has to make.
+      A trajectory can be stored as a sequence of poses, as Balla and the photographers stored it, or treated as one continuous object with a shape of its own, as Boccioni wanted.
+      Action chunking in robot learning sits between the two, since a chunk is a discrete sequence of actions but is predicted all at once and evaluated as a whole.
+    </p>
+
+    <h2>Chronophotography as an instrument</h2>
+    <p>
+      The images the Futurists responded to had been made by two men with very different aims, who by coincidence were both born in 1830 and both died in 1904.
+      Eadweard Muybridge was a landscape photographer when the railroad magnate and former governor of California Leland Stanford first engaged him, in 1872, to settle whether a trotting or galloping horse ever has all four hooves off the ground.
+      The question was finally answered in 1878 at Stanford's stock farm in Palo Alto, where Muybridge set a row of cameras along the track and the horse, breaking threads stretched across its path, tripped their shutters in sequence as it ran past.
+      The answer was yes, but at the moment the legs are gathered beneath the body, not when they are stretched fore and aft in the "flying gallop" that painters had used for centuries, and the photographs, reproduced around the world, quietly undid a long convention of how animals in motion were drawn.
+    </p>
+    <figure class="pair-fig">
+      <img src="static/images/art/muybridge_horse.jpg" alt="Muybridge, The Horse in Motion, 1878.">
+      <img src="static/images/art/marey_polevault.jpg" alt="Marey, chronophotograph of a pole vault, around 1890.">
+      <figcaption>Left, Eadweard Muybridge, <i>The Horse in Motion</i>, 1878, a sequence of separate frames. Right, Étienne-Jules Marey, a pole vault recorded on a single plate, around 1890.</figcaption>
+    </figure>
+    <p>
+      Étienne-Jules Marey was a physiologist, and his interest in images was an interest in measurement.
+      He had spent years building devices that converted bodily processes, the pulse, the beat of a wing, the pressure of a foot on the ground, into traces on paper, a practice he called the graphic method.
+      Photography offered him a way to extend that method to whole movements.
+      From the early 1880s he recorded the successive phases of a motion on a single plate, and in the most austere version, which he called geometric chronophotography, he dressed his subjects in black and marked their limbs with white strips and points, so that a running man appeared on the plate as a fan of stick figures that could be read and measured like a graph.
+      Where Muybridge produced separate pictures that the viewer had to compare, Marey produced one image in which the structure of the movement was visible at once.
+    </p>
+
+    <h2>How we perceive and produce motion</h2>
+    <p>
+      Marey's stick figures turned out to anticipate a discovery about perception.
+      In 1973 the Swedish psychologist Gunnar Johansson filmed people in the dark with small patches of reflective tape on their main joints.
+      A single frame shows only a scatter of a dozen dots, but as soon as the dots move, observers see a person walking, and later studies found that viewers can often judge from such displays how heavy a box the person is lifting or what emotion a dancer is expressing.
+      What we perceive in motion, it seems, is largely its coarse kinematic structure, the relative paths of a few points, rather than the detailed appearance of the body.
+    </p>
+    <figure class="pointlight">
+      <canvas id="pointlight" aria-label="An animated point-light walker"></canvas>
+      <div class="seg" id="pl-mode">
+        <button class="on" data-mode="dots">Points only</button>
+        <button data-mode="trails">As a single plate</button>
+      </div>
+      <figcaption>A synthetic point-light walker in the manner of Johansson. Eleven moving points are enough to read as a person walking, and drawing their recent positions as trails gives something close to one of Marey's plates.</figcaption>
+    </figure>
+    <p>
+      On the side of production, the most influential account came from the Soviet physiologist Nikolai Bernstein, who in the 1920s studied the movements of workers, among them blacksmiths striking a chisel with a hammer, using cyclography, a photographic technique he refined for the purpose.
+      Small lamps were fixed to the joints and the movement was photographed against a dark background, a direct descendant of Marey's method.
+      Bernstein found that the path of the hammer's head was repeated with great precision from blow to blow, while the motions of the shoulder, elbow and wrist that produced it varied each time.
+      He called this "repetition without repetition" and drew from it a conclusion that has shaped motor control research ever since, namely that the nervous system does not specify a movement joint by joint, because the body has far more degrees of freedom than any single task requires.
+      It specifies the movement at a higher and more abstract level and leaves the rest to be resolved by lower levels of control, and much of his later work describes a hierarchy of such levels.
+    </p>
+    <p>
+      A familiar demonstration of the same idea is motor equivalence.
+      A person's handwriting remains recognisably theirs whether they write with the dominant hand on paper, with the whole arm on a blackboard, or, as Marc Raibert showed in 1977, with a pen held in the other hand, the toes or the teeth, even though entirely different muscles are involved.
+      Something about the movement, its shape and its order, is represented independently of the effector that carries it out.
+    </p>
+    <p>
+      Animal locomotion offers the most literal version of Balla's leash.
+      In 1966 the Moscow physiologists Mark Shik, Fyodor Severin and Grigori Orlovsky showed that in a cat whose higher brain had been disconnected, electrical stimulation of a small region of the midbrain was enough to make the animal walk on a treadmill, and that increasing the strength of the stimulation moved it from a walk to a trot and then to a gallop.
+      The stimulation carried no information about how the legs should move.
+      The rhythm and coordination of the gait were produced by networks of neurons in the spinal cord, now called central pattern generators, while the descending signal set little more than how fast and in which direction to go.
+      A dog on a walk is, in a sense, held on two leashes, the one in its owner's hand and the one that runs from its brainstem to its spine.
+    </p>
+    <p>
+      These lines of work come from different fields and should not be collapsed into one theory.
+      They agree, however, that motion in people and animals is organised on more than one level, with a coarse course that is perceived, described and decided upon, and a fine pattern of movement that is generated beneath the level of deliberate control and adapted to the body and the moment.
+    </p>
+
+    <h2>Why we build the same division into a robot</h2>
+    <p>
+      A robot policy trained by imitation has no such hierarchy unless one is built in.
+      A generative policy fit to a handful of demonstrations learns the joint distribution of where the robot went and how it moved on the way, and since the demonstrations cover only a few routes, the easiest way to fit them is to reproduce those routes whole.
+      The result resembles a person who has learned to walk only along the corridors they were shown, which is not how walking works.
+    </p>
+    <p>
+      Our method imposes the division directly.
+      The command, a sixteen-dimensional projection of the action chunk that records net displacement along each control axis over several horizons, plays the role of the descending signal.
+      It is fixed in the source noise of the flow before denoising begins and, by construction, is neither changed along the training path nor present in the regression target, so the flow is trained only on what the command leaves open.
+      What remains for it to learn is the curvature, timing and small corrections of flight, which, like a gait, depend much less on the particular route than the route does, and which the policy can therefore carry onto routes it has never flown.
+    </p>
+    <p>
+      The level at which the division is drawn also matters.
+      People perceive, describe and plan motion in coarse terms, how far, in which direction and how soon, and the command is expressed in exactly those terms.
+      This is what allows a person to sketch a route on the camera image, or a language-model agent to approve or override a proposed displacement, without either of them having to know anything about the dynamics of the quadrotor.
+      In Marey's terms, the command makes the policy's intended motion legible.
+    </p>
+    <p>
+      Finally, descending commands in animals are never obeyed blindly, since they are combined at every level with sensory feedback from the body and the surroundings.
+      Our policy has a crude counterpart in the trust input <span class="nw">\(\sigma\),</span> which tells the flow how far the command can be relied upon and therefore how much weight it should give to what the cameras show, and which we set from the uncertainty of the learned head when the head writes the command.
+      Balla, painting the leash as four arcs rather than one line, seems to have understood that the link between the walker and the dog is loose.
+    </p>
+    <p>
+      The comparison has clear limits, and we offer it as a way of thinking about the design rather than as evidence for it.
+      Our command space is linear, fixed by hand and the same for every task, whereas the hierarchies of biological motor control are learned, nonlinear and shaped by feedback at every level.
+      Our policy contains nothing like a central pattern generator, and the fine motion it produces is whatever the demonstrations happened to contain.
+      What the analogy does capture is the reason for the division, which is that the part of a movement that changes from task to task and the part that stays the same are best learned, and specified, separately.
+    </p>
+
+    <figure class="wide-fig">
+      <img src="static/images/chrono/ours_left_full.jpg" alt="Our quadrotor's flight through the left gate, with frames taken every half second combined into one image.">
+      <figcaption>Our policy's flight through the left gate, assembled in Marey's manner from frames taken every half second by a fixed camera.</figcaption>
+    </figure>
+
+    <h2>Further reading</h2>
+    <ul class="refs">
+      <li>N. A. Bernstein. <i>The Co-ordination and Regulation of Movements</i>. Pergamon Press, 1967.</li>
+      <li>M. Braun (Marta Braun). <i>Picturing Time. The Work of Etienne-Jules Marey (1830–1904)</i>. University of Chicago Press, 1992.</li>
+      <li>U. Boccioni, C. Carrà, L. Russolo, G. Balla and G. Severini. <i>Technical Manifesto of Futurist Painting</i>, 1910.</li>
+      <li>S. Grillner. Neurobiological bases of rhythmic motor acts in vertebrates. <i>Science</i>, 228(4696), 143–149, 1985.</li>
+      <li>G. Johansson. Visual perception of biological motion and a model for its analysis. <i>Perception &amp; Psychophysics</i>, 14(2), 201–211, 1973.</li>
+      <li>M. L. Shik, F. V. Severin and G. N. Orlovsky. Control of walking and running by means of electrical stimulation of the mid-brain. <i>Biophysics</i>, 11, 756–765, 1966.</li>
+    </ul>
+
+    <p class="back"><a href="index.html#intuition">Return to the project page and the interactive leash demo</a></p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    Works by Balla (1912), Muybridge (1878) and Marey (c. 1890) are in the public domain in the United States.
+  </div>
+</footer>
+
+<script>
+  // Point-light walker. Joint angles follow simple sinusoids of the gait phase.
+  (function () {
+    const cv = document.getElementById("pointlight");
+    const ctx = cv.getContext("2d");
+    let W, H, mode = "dots";
+    const dpr = window.devicePixelRatio || 1;
+    function resize() {
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    addEventListener("resize", resize);
+    document.querySelectorAll("#pl-mode button").forEach(b => b.addEventListener("click", () => {
+      mode = b.dataset.mode;
+      document.querySelectorAll("#pl-mode button").forEach(x => x.classList.toggle("on", x === b));
+      trail.length = 0;
+    }));
+
+    const trail = [];
+    function joints(phase, x0) {
+      const s = H / 300;                      // scale to the canvas height
+      const hip = { x: x0, y: H * 0.5 + 3 * s * Math.cos(2 * phase) };
+      const pts = [];
+      const leg = (ph) => {
+        const thigh = 0.45 * Math.sin(ph), knee = thigh - 0.55 * Math.max(0, Math.sin(ph + 1.2));
+        const k = { x: hip.x + 48 * s * Math.sin(thigh), y: hip.y + 48 * s * Math.cos(thigh) };
+        const a = { x: k.x + 46 * s * Math.sin(knee), y: k.y + 46 * s * Math.cos(knee) };
+        return [k, a];
+      };
+      const arm = (ph, sh) => {
+        const up = -0.35 * Math.sin(ph), fore = up + 0.3 + 0.2 * Math.sin(ph);
+        const e = { x: sh.x + 32 * s * Math.sin(up), y: sh.y + 32 * s * Math.cos(up) };
+        const w = { x: e.x + 30 * s * Math.sin(fore), y: e.y + 30 * s * Math.cos(fore) };
+        return [e, w];
+      };
+      const shoulder = { x: hip.x + 4 * s, y: hip.y - 62 * s };
+      const head = { x: shoulder.x + 4 * s, y: shoulder.y - 24 * s };
+      pts.push(head, shoulder, hip);
+      pts.push(...leg(phase), ...leg(phase + Math.PI));
+      pts.push(...arm(phase, shoulder), ...arm(phase + Math.PI, shoulder));
+      return pts;
+    }
+
+    const t0 = performance.now();
+    function frame(now) {
+      const t = (now - t0) / 1000;
+      const speed = W / 9;
+      const x0 = ((t * speed) % (W + 120)) - 60;
+      if (x0 < -50) trail.length = 0;
+      const pts = joints(t * 4.2, x0);
+      ctx.fillStyle = "#08090a";
+      ctx.fillRect(0, 0, W, H);
+      if (mode === "trails") {
+        trail.push(pts);
+        if (trail.length > 70) trail.shift();
+        trail.forEach((ps, i) => {
+          if (i % 5) return;
+          ctx.fillStyle = `rgba(240, 236, 226, ${0.12 + 0.5 * i / trail.length})`;
+          ps.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill(); });
+        });
+      }
+      ctx.fillStyle = "#f0ece2";
+      pts.forEach(p => { ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>

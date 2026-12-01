@@ -127,3 +127,74 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 56px; color: var(--m
   canvas { height: 340px; }
   h2 { font-size: 2rem; }
 }
+
+/* Paper video slot */
+.video-slot { aspect-ratio: 16 / 9; max-width: 860px; background: var(--panel); border: 1px dashed #3a3e46; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+
+/* Summary numbers */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 8px 0 12px; }
+.stat { background: var(--panel); padding: 18px; }
+.stat .n { font-size: 2rem; font-weight: 600; line-height: 1.2; }
+.stat .n small { font-size: 1rem; color: var(--muted); font-weight: 400; }
+.stat .n .ours { color: var(--ours); }
+.stat .d { font-size: 0.86rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+/* BibTeX copy */
+.bib { position: relative; }
+.bib button { position: absolute; top: 8px; right: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 3px 10px; font-size: 0.8rem; cursor: pointer; }
+.links a i { margin-right: 4px; }
+
+@media (max-width: 860px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+}
+
+/* Site navigation shared by the project page and the essay */
+.sitenav { position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: 16px 0; }
+.sitenav .wrap { display: flex; align-items: center; gap: 22px; }
+.sitenav .sitename { font-family: "Instrument Serif", Georgia, serif; font-size: 1.15rem; margin-right: auto; color: var(--text); }
+.sitenav a { color: #d6d2c9; text-decoration: none; font-size: 0.92rem; padding-bottom: 2px; border-bottom: 1px solid transparent; }
+.sitenav a:hover { color: var(--text); }
+.sitenav a[aria-current="page"] { color: var(--text); border-bottom-color: var(--sepia); }
+body.essay .sitenav { position: static; border-bottom: 1px solid var(--line); }
+
+/* Essay */
+.essay-head { padding: 64px 16px 8px; max-width: 760px; }
+.essay-head h1 { font-size: clamp(3rem, 7vw, 5rem); line-height: 1; margin: 6px 0 12px; }
+.essay-head .sub { font-family: "Instrument Serif", serif; font-size: 1.45rem; color: var(--muted); line-height: 1.35; margin: 0; }
+.essay-body { max-width: 760px; margin: 0 auto; padding: 24px 0 64px; }
+.essay-body p { font-size: 1.06rem; line-height: 1.8; }
+.essay-body .lede { font-size: 1.2rem; color: #d6d2c9; }
+.essay-body h2 { margin-top: 56px; font-size: 2.2rem; }
+.essay-body figure { margin: 36px 0; }
+.wide-fig { margin-left: calc(-1 * min(120px, (100vw - 760px) / 2)); margin-right: calc(-1 * min(120px, (100vw - 760px) / 2)); }
+.pair-fig { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair-fig img { height: 240px; object-fit: cover; border-radius: 4px; }
+.pair-fig figcaption { grid-column: 1 / -1; }
+.pointlight canvas { width: 100%; height: 300px; display: block; border-radius: 8px; background: #08090a; }
+.pointlight .seg { max-width: 320px; margin-top: 10px; }
+.refs { padding-left: 20px; font-size: 0.92rem; color: var(--muted); }
+.refs li { margin-bottom: 8px; }
+.back { margin-top: 40px; }
+
+@media (max-width: 860px) {
+  .wide-fig { margin-left: 0; margin-right: 0; }
+  .pair-fig { grid-template-columns: 1fr; }
+  .sitenav .sitename { display: none; }
+}
+
+/* Reading column. Text sits in one centered column, and figures, videos,
+   tables and the demo use the full width around it. */
+.prose { max-width: 760px; margin-left: auto; margin-right: auto; }
+section .wrap > .label,
+section .wrap > h2,
+section .wrap > h3,
+section .wrap > blockquote { max-width: 760px; margin-left: auto; margin-right: auto; }
+section .wrap > blockquote { padding-left: 20px; }
+figure.panel figcaption, .wrap > figure > figcaption { max-width: 760px; margin-left: auto; margin-right: auto; }
+#video .video-slot { margin: 0 auto; }
+
+/* The intuition section pairs the painting with its text, so it keeps the full width. */
+#intuition .wrap > .label, #intuition .wrap > h2 { max-width: none; }
+#intuition .prose { max-width: none; }
+#intuition .intuition figure { position: sticky; top: 24px; }
+.nw { white-space: nowrap; }

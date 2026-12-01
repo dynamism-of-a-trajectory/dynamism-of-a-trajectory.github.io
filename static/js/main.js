@@ -196,3 +196,10 @@
   }
   requestAnimationFrame(frame);
 })();
+
+// Copy BibTeX.
+document.querySelectorAll(".bib button").forEach(btn => btn.addEventListener("click", () => {
+  navigator.clipboard.writeText(btn.parentElement.querySelector("pre").innerText);
+  btn.textContent = "Copied";
+  setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+}));

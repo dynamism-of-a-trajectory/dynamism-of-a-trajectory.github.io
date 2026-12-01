@@ -16,10 +16,18 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
     onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="static/css/style.css">
 </head>
 <body>
 
+<nav class="sitenav">
+  <div class="wrap">
+    <span class="sitename"></span>
+    <a href="index.html" aria-current="page">Paper</a>
+    <a href="motion.html">On Motion</a>
+  </div>
+</nav>
 <header class="hero">
   <video src="static/videos/real_ours_left.mp4" poster="static/videos/real_ours_left.jpg" autoplay muted loop playsinline></video>
   <div class="shade"></div>
@@ -28,12 +36,14 @@
     <p class="sub">Encoding Coarse Intent into the Source of Flow-Matching Policies</p>
     <p class="authors">Anonymous Authors</p>
     <div class="links">
-      <!-- TODO: replace with the arXiv and code links -->
-      <a href="#" aria-disabled="true">Paper (coming soon)</a>
-      <a href="#" aria-disabled="true">Code (coming soon)</a>
-      <a href="#intuition">Interactive demo</a>
+      <!-- TODO: replace with the paper and arXiv links -->
+      <a href="#" aria-disabled="true"><i class="fa-solid fa-file-pdf"></i> Paper</a>
+      <a href="#" aria-disabled="true"><i class="fa-solid fa-scroll"></i> arXiv</a>
+      <a href="#video"><i class="fa-brands fa-youtube"></i> Video</a>
+      <a href="https://github.com/dynamism-of-a-trajectory/dynamism-of-a-trajectory.github.io"><i class="fa-brands fa-github"></i> Code</a>
+      <a href="#intuition"><i class="fa-solid fa-hand-pointer"></i> Interactive demo</a>
     </div>
-    <p class="note">Background: our policy flying through the left gate on hardware, at 2× speed.</p>
+    <p class="note">The video behind the title shows our policy flying through the left gate on hardware at 2× speed.</p>
   </div>
 </header>
 
@@ -60,6 +70,13 @@
   </div>
 </section>
 
+<section id="video">
+  <div class="wrap">
+    <div class="label">Video</div>
+    <div class="video-slot">The paper video will go here.</div>
+  </div>
+</section>
+
 <section id="intuition">
   <div class="wrap">
     <div class="label">Intuition</div>
@@ -71,17 +88,20 @@
       </figure>
       <div>
         <p>
-          The title of the paper comes from this painting by the Italian Futurist Giacomo Balla, which shows a dachshund being walked by a person whose head is out of frame.
-          It also happens to be a good picture of what our method does, because the motion in it is split in the same way we split a robot's actions.
+          The paper takes its title from Giacomo Balla's <i>Dynamism of a Dog on a Leash</i> (1912), in which a dachshund trots beside a walker of whom we see only a dark hem and a pair of boots.
+          Balla divides the work of moving between the two figures.
+          The walker sets the direction and the pace, the leash transmits that intention as a slack and swinging constraint, and everything the constraint leaves unspecified, the patter of the feet, the wag of the tail and the bounce of the ears, is resolved by the dog and rendered as a flurry of superimposed positions.
         </p>
         <p>
-          The walker decides where the two of them are going, and the leash carries that decision to the dog.
-          In our policy, the leash is the <b>coarse command</b>, a low-dimensional summary of how far the robot should move along each axis over the next few seconds, and the walker is whoever writes it: by default a small learned head on the policy, but just as easily a person sketching a route or a language-model agent.
+          Our policy divides an action chunk along similar lines.
+          The command plays the part of the leash.
+          It is the projection of the chunk onto sixteen directions that measure net displacement along each control axis over several horizons, and it is fixed in the source noise before denoising begins.
+          Whoever holds the leash, whether a learned head on the policy, a person sketching a route or a language-model agent, constrains where the robot goes without prescribing how it gets there.
+          The flow is trained only on what the command leaves open, the curvature, timing and small corrections that make up the fine motion, and because this residual depends little on the particular route, the policy can bring the same manner of flying to paths that never appeared in its demonstrations.
         </p>
         <p>
-          The leash does not say how the dog should move its legs, and in the painting those legs, the tail and the ears are a blur of overlapping positions.
-          That is the <b>fine motion</b>, and it is the only part our flow-matching model learns to generate, which is why it can carry the same gait onto a route it has never walked before.
-          Balla even paints the leash as several arcs rather than a single line, and our policy has a matching input, \(\sigma\), that says how much the command should be trusted.
+          Balla paints the leash not as one taut line but as several arcs caught at different moments, as though its exact position could not be pinned down.
+          The trust input \(\sigma\) gives our policy a comparable looseness, telling the flow how far the command can be relied upon and therefore how much it should defer to what the cameras show.
         </p>
       </div>
     </div>
@@ -97,16 +117,16 @@
           <button class="on" data-mode="ours">With command</button>
           <button data-mode="base">Without command</button>
         </div>
-        <label for="sigma">Trust input \(\sigma\): <span id="sigma-val">0.30</span></label>
+        <label for="sigma">Trust input \(\sigma\) = <span id="sigma-val">0.30</span></label>
         <input id="sigma" type="range" min="0" max="1.5" step="0.05" value="0.3">
       </div>
     </div>
     <div class="prose" style="margin-top: 20px;">
       <p class="muted">
-        Move the cursor over the canvas to walk the dog; if you leave it still, the walker traces a figure-eight on its own.
-        With the command, the dog goes wherever you lead it while keeping its own gait.
-        Without the command, which is roughly what a policy fit to a few demonstrations learns, the dog keeps walking the loop it was shown during training no matter where you go.
-        Raising \(\sigma\) loosens the leash, so the dog follows your path less closely.
+        In the sketch above the cursor plays the walker, and when it is left idle the walker traces a figure-eight of its own.
+        With the command enabled, the dog follows wherever it is led while keeping its own gait.
+        With the command disabled, the dog behaves as a policy fit to a handful of demonstrations tends to, retracing the loop it was trained on regardless of where the walker goes, which is the failure that motivates the method.
+        Raising \(\sigma\) slackens the leash, so that the dog follows the walker's route more loosely.
       </p>
     </div>
   </div>
@@ -119,7 +139,7 @@
     <figure class="panel">
       <img src="static/images/teaser.png" alt="Method overview: a standard flow-matching VLA samples Gaussian noise for its action expert; our method replaces the coarse component of that noise with a command proposed by a learned head, a person, or an agent.">
       <figcaption>
-        A standard flow-matching VLA (top) starts its action expert from Gaussian noise \(\epsilon\).
+        A standard flow-matching VLA (top) starts its action expert from Gaussian noise <span class="nw">\(\epsilon\).</span>
         We replace the coarse component of \(\epsilon\) with a command (bottom), which can come from a learned head, a person, or an agent, and the action expert denoises the remaining fine-grained motion.
       </figcaption>
     </figure>
@@ -127,12 +147,12 @@
     <div class="prose">
       <p>
         A flow-matching policy produces an action chunk \(a\) by starting from a noise sample \(z\) and integrating a learned velocity field toward the data.
-        We choose a matrix \(U\) with orthonormal columns that spans a small subspace of action-chunk space, and define the command of a chunk as its coordinates in that subspace, \(c = U^\top a\).
-        During training, we draw \(\epsilon \sim \mathcal{N}(0, I)\) as usual but overwrite its component in the command subspace with the command of the target chunk:
+        We choose a matrix \(U\) with orthonormal columns that spans a small subspace of action-chunk space, and define the command of a chunk as its coordinates in that subspace, <span class="nw">\(c = U^\top a\).</span>
+        During training, we draw \(\epsilon \sim \mathcal{N}(0, I)\) as usual but overwrite its component in the command subspace with the command of the target chunk,
       </p>
       $$ z = (I - UU^\top)\,\epsilon + U c. $$
       <p>
-        Because the training path is the straight line \(x_t = t z + (1-t) a\) and both endpoints have the same projection \(c\), the command stays fixed along the whole path, and the regression target has no component in the command subspace at all:
+        Because the training path is the straight line \(x_t = t z + (1-t) a\) and both endpoints have the same projection <span class="nw">\(c\),</span> the command stays fixed along the whole path, and the regression target has no component in the command subspace at all,
       </p>
       $$ U^\top x_t = c \quad \text{for all } t, \qquad U^\top (z - a) = c - c = 0. $$
       <p>
@@ -151,7 +171,7 @@
       <h3>How much to trust the command</h3>
       <p>
         Commands can be wrong, for instance when the learned head is uncertain under a visual shift.
-        During training we therefore corrupt the command written into the source with noise of a random scale \(\sigma\), give \(\sigma\) to the policy as an input, and keep the regression target clean.
+        During training we therefore corrupt the command written into the source with noise of a random scale <span class="nw">\(\sigma\),</span> give \(\sigma\) to the policy as an input, and keep the regression target clean.
         At test time, \(\sigma = 0\) makes the policy follow the command as closely as it can, larger values let the camera images override a command that disagrees with them, and when the learned head writes the command we set \(\sigma\) from the head's own predictive uncertainty.
       </p>
 
@@ -169,7 +189,14 @@
 <section>
   <div class="wrap">
     <div class="label">Results</div>
-    <h2>Flying the demonstrated gates</h2>
+    <h2>Results</h2>
+    <div class="stats">
+      <div class="stat"><div class="n">45% → <span class="ours">73%</span></div><div class="d">success on the demonstrated gates in simulation, where the images differ from the real ones seen in training</div></div>
+      <div class="stat"><div class="n"><span class="ours">60</span><small>/65</small></div><div class="d">flights through gates at 13 arbitrary poses from a sketched command, compared with 24 for π₀</div></div>
+      <div class="stat"><div class="n"><span class="ours">10</span><small>/10</small></div><div class="d">hardware orbits and figure-eights completed, although neither maneuver appears in the demonstrations</div></div>
+      <div class="stat"><div class="n"><span class="ours">11</span><small>/15</small></div><div class="d">simulated tasks completed with Claude Opus 5 writing the commands</div></div>
+    </div>
+    <h3>Flying the demonstrated gates</h3>
     <div class="prose">
       <p>
         We fine-tune \(\pi_0\) and our policy on the same 100 real demonstrations of flying through a left gate and a right gate.
@@ -190,15 +217,15 @@
       <img src="static/images/demonstrated_results.png" alt="Bar chart: in simulation, pi-zero 44/100 and 45/100 vs. ours 66/100 and 80/100 on the left and right gates; on hardware, pi-zero 9/10 and 9/10 vs. ours 10/10 and 7/10.">
       <figcaption>
         Success on the two demonstrated tasks.
-        On hardware the two policies perform similarly, while in simulation, where the rendered images differ from the real images seen in training, our policy succeeds in 146 of 200 flights compared with 89 for \(\pi_0\).
+        On hardware the two policies perform similarly, while in simulation, where the rendered images differ from the real images seen in training, our policy succeeds in 146 of 200 flights compared with 89 for <span class="nw">\(\pi_0\).</span>
       </figcaption>
     </figure>
 
     <h3>Following routes that were never demonstrated</h3>
     <div class="prose">
       <p>
-        We then give both policies sketched routes that no demonstration covers: flying through gates placed at 13 arbitrary poses, orbiting a gate, and flying a figure-eight around two gates.
-        For \(\pi_0\), we write the same sketched command into its source noise, so the comparison isolates the effect of training the flow with the command in place.
+        We then give both policies sketched routes that no demonstration covers, namely flying through gates placed at 13 arbitrary poses, orbiting a gate, and flying a figure-eight around two gates.
+        The same sketched command is also written into the source noise of the \(\pi_0\) fine-tune, so the comparison isolates the effect of training the flow with the command in place.
       </p>
     </div>
     <figure class="panel">
@@ -233,7 +260,7 @@
             </tbody>
           </table>
         </div>
-        <p class="muted" style="font-size: 0.88rem;">Left: flown paths per method. Red flights did not complete the route, dots mark gate contact, and crosses mark flights that ran out of time.</p>
+        <p class="muted" style="font-size: 0.88rem;">The plot on the left shows the paths flown by each method, with flights that did not complete the route drawn in red, gate contacts marked by dots and flights that ran out of time marked by crosses.</p>
       </div>
     </div>
 
@@ -281,30 +308,54 @@
   </div>
 </section>
 
-<section>
+<section id="about">
   <div class="wrap">
     <div class="label">Background</div>
-    <h2>Chronophotography and the Futurists</h2>
+    <h2>Painting motion, 1878 to 1912</h2>
     <div class="prose">
       <p>
-        Balla's painting belongs to a short period in which artists and scientists were both trying to show how bodies move through time.
-        In 1878 Eadweard Muybridge photographed a galloping horse with a row of cameras triggered one after another, which settled the question of whether all four hooves ever leave the ground at once and broke the gallop into a sequence of separate frames.
-        A few years later the French physiologist Étienne-Jules Marey took the opposite approach and exposed many moments onto a single photographic plate, so that an entire movement appeared as one image of its trajectory.
-        He sometimes dressed his subjects in black suits with white stripes along the limbs, which left only the geometry of the motion visible.
+        Giacomo Balla (1871–1958) was the oldest of the painters who signed the Futurist manifestos and, in the early 1900s, the teacher in Rome of two of the younger ones, Umberto Boccioni and Gino Severini.
+        Futurism, launched by the poet Filippo Tommaso Marinetti in 1909, set out to make an art equal to an age of automobiles, electric light and crowds, and for its painters this meant above all finding a way to put movement into a medium that cannot move.
+        <i>Dynamism of a Dog on a Leash</i>, painted in oil on canvas in 1912 and now in the collection of the Buffalo AKG Art Museum, is among the earliest and most direct of Balla's answers.
       </p>
       <p>
-        The Italian Futurists took these images as a starting point for painting.
-        Their 1910 <i>Technical Manifesto of Futurist Painting</i> argued that, because images persist on the retina, a moving object is seen as many overlapping forms at once, and the photographer Anton Giulio Bragaglia, who was close to Balla, developed a "photodynamism" that recorded gestures as continuous blurs rather than as discrete exposures.
-        In 1912 Balla applied the same idea to an everyday scene, a dog being walked on a leash, and painted its legs, its tail and the swinging leash as many positions superimposed on one canvas.
+        The composition is cropped close and seen from just above the pavement.
+        Of the walker there is only the hem of a black skirt and a pair of boots, multiplied into a dark fringe, and the dachshund beneath is little more than an elongated body over a blur of scalloped legs.
+        The leash loops between them in four pale, dotted arcs, and the ground is streaked with diagonal strokes that read as pavement sliding past.
+        Nothing in the picture is shown at a single instant, and what it depicts is less a dog than the interval of time the dog takes to cross the canvas.
+      </p>
+      <p>
+        This way of seeing had its source in photography.
+        In 1878 Eadweard Muybridge, working at the California stock farm of the railroad magnate Leland Stanford, photographed a galloping horse with a bank of cameras whose shutters were tripped in sequence, by threads stretched across the track, as it passed.
+        The frames confirmed that a galloping horse does lift all four hooves from the ground, but at the moment its legs are gathered beneath its body rather than stretched fore and aft in the "flying gallop" that painters had used for centuries, and the discovery unsettled a long tradition of depicting animals in motion.
+      </p>
+      <p>
+        In Paris the physiologist Étienne-Jules Marey pursued the same problem as a matter of measurement rather than depiction.
+        From the early 1880s he recorded the successive phases of a movement on a single photographic plate, a method he called chronophotography, and in its most austere form he dressed his subjects in black and marked their limbs with white strips and points, so that a running man was reduced to a fan of stick figures that could be read like a graph.
+        For Marey the photograph was an instrument, a way of turning the passage of a body through time into a trace that could be analysed.
+      </p>
+      <p>
+        The Futurists took up this overlapping imagery in the 1910 <i>Technical Manifesto of Futurist Painting</i>, appealing to the then-current idea that images persist on the retina, so that a moving body is perceived as a multiplicity of forms.
+        Their relation to photography remained uneasy.
+        Boccioni in particular held that painting should convey a continuous, felt dynamism rather than a sequence of arrested states, and in the autumn of 1913 the painters, Balla among them, publicly disowned the work of the photographer Anton Giulio Bragaglia, whose blurred "photodynamic" pictures came uncomfortably close to their own work.
+        Balla's dog, with its countable repetitions of legs and leash, sits nearer to Marey than Boccioni would have liked, and it is often compared with the chronophotographs of Marey.
       </p>
     </div>
     <blockquote>"On account of the persistency of an image upon the retina, moving objects constantly multiply themselves … Thus a running horse has not four legs, but twenty, and their movements are triangular."<cite>Boccioni, Carrà, Russolo, Balla and Severini, <i>Technical Manifesto of Futurist Painting</i>, 1910</cite></blockquote>
+    <div class="prose">
+      <p>
+        We borrow the painting for our title because it holds, within a single frame, a distinction that is central to our method.
+        An action chunk, like one of Marey's plates, records a whole segment of motion at once, and Balla's picture suggests a way of dividing that segment, between the course that is set from outside by the hand on the leash and the movement that fills it in, which belongs to the animal.
+        The last image below is our own flight through the left gate, assembled in Marey's manner from frames taken every half second by a fixed camera.
+        A longer essay on Balla, the Futurist study of motion and its relation to how people and animals move is on the <a href="motion.html">On Motion</a> page.
+      </p>
+    </div>
     <div class="strip">
-      <figure><img src="static/images/art/muybridge_horse.jpg" alt="Muybridge, The Horse in Motion, 1878: a grid of sequential frames of a galloping horse."><div class="yr">1878</div><figcaption>Eadweard Muybridge, <i>The Horse in Motion</i>.</figcaption></figure>
-      <figure><img src="static/images/art/marey_horse.jpg" alt="Marey, chronophotograph of a ridden white horse on a fixed plate, 1886."><div class="yr">1886</div><figcaption>Étienne-Jules Marey, a ridden horse on a fixed plate.</figcaption></figure>
-      <figure><img src="static/images/art/marey_polevault.jpg" alt="Marey, chronophotograph of a pole vaulter, about 1890."><div class="yr">c. 1890</div><figcaption>Étienne-Jules Marey, a pole vault.</figcaption></figure>
-      <figure><img src="static/images/art/balla_dog_leash.jpg" alt="Balla, Dynamism of a Dog on a Leash, 1912."><div class="yr">1912</div><figcaption>Giacomo Balla, <i>Dynamism of a Dog on a Leash</i>.</figcaption></figure>
-      <figure><img src="static/images/chrono/ours_left.jpg" alt="Our quadrotor's flight through the left gate, with frames taken every half second composited onto one image."><div class="yr">2026</div><figcaption>Our policy flying through the left gate, with frames from every half second combined in Marey's manner.</figcaption></figure>
+      <figure><img src="static/images/art/muybridge_horse.jpg" alt="Muybridge, The Horse in Motion, 1878, a grid of sequential frames of a galloping horse."><div class="yr">1878</div><figcaption>Muybridge, <i>The Horse in Motion</i>, as a sequence of separate frames.</figcaption></figure>
+      <figure><img src="static/images/art/marey_horse.jpg" alt="Marey, chronophotograph of a ridden white horse, 1886."><div class="yr">1886</div><figcaption>Marey, a ridden horse recorded on a single plate.</figcaption></figure>
+      <figure><img src="static/images/art/marey_polevault.jpg" alt="Marey, chronophotograph of a pole vaulter, around 1890."><div class="yr">c. 1890</div><figcaption>Marey, a pole vault recorded on a single plate.</figcaption></figure>
+      <figure><img src="static/images/art/balla_dog_leash.jpg" alt="Balla, Dynamism of a Dog on a Leash, 1912."><div class="yr">1912</div><figcaption>Balla, <i>Dynamism of a Dog on a Leash</i>.</figcaption></figure>
+      <figure><img src="static/images/chrono/ours_left.jpg" alt="Our quadrotor's flight through the left gate, with frames taken every half second combined into one image."><div class="yr">2026</div><figcaption>Our policy flying through the left gate, with frames from every half second combined into one image.</figcaption></figure>
     </div>
   </div>
 </section>
@@ -313,12 +364,12 @@
   <div class="wrap">
     <div class="label">Citation</div>
     <!-- TODO: replace with the arXiv entry -->
-    <pre><code>@article{dynamism2026,
+    <div class="bib"><button>Copy</button><pre><code>@article{dynamism2026,
   title   = {Dynamism of a Trajectory: Encoding Coarse Intent into the Source of Flow-Matching Policies},
   author  = {Anonymous},
   journal = {arXiv preprint},
   year    = {2026}
-}</code></pre>
+}</code></pre></div>
   </div>
 </section>
 
@@ -326,6 +377,7 @@
 
 <footer>
   <div class="wrap">
+    The structure of this page follows the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page template.
     Works by Balla (1912), Muybridge (1878) and Marey (1886, c. 1890) are in the public domain in the United States.
   </div>
 </footer>
